@@ -1,16 +1,25 @@
-# React + Vite
+# Ansible deployment for carrentalfrontend-endsem
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This playbook deploys the car rental management system frontend to one or more web servers using Ansible.
 
-Currently, two official plugins are available:
+Quick start
+1. Edit `inventory/hosts.ini` and replace the example host with your target host(s).
+2. If you need a different git repository or branch, edit `deploy_frontend.yml` or pass extra vars.
+3. Run:
+   ansible-playbook -i inventory/hosts.ini deploy_frontend.yml -u <remote_user> --private-key /path/to/key
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+Default behavior
+- Clones https://github.com/nitisH27115/carrentalfrontend-endsem.git into `/opt/carrental-frontend`.
+- Builds with `npm ci` and `npm run build`.
+- Serves the build directory from `/var/www/carrentalfrontend` via nginx.
 
-## React Compiler
+Variables you can override
+- repo_url: Git repo to clone (default is the user's repository).
+- repo_version: branch or tag to checkout (default: `main`).
+- app_root: where repo is cloned (default: `/opt/carrental-frontend`).
+- web_root: nginx document root for the app (default: `/var/www/carrentalfrontend`).
+- listen_port: nginx listen port (default: `80`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Notes
+- The playbook installs nodejs and npm from the distribution packages. If you prefer NodeSource or a specific Node version, adjust the role tasks to add the NodeSource repository before installing nodejs.
+- The playbook uses `rsync` to copy the build directory; ensure `rsync` is allowed on the host or modify to use other copy methods.
